@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 
-type CtaType = "ronaldo" | "tiktok";
+type CtaType = "ronaldo" | "tiktok" | "messironaldo";
 
 function splitSentences(text: string): string[] {
   const parts: string[] = [];
@@ -21,7 +21,7 @@ function splitSentences(text: string): string[] {
 }
 
 function fallbackIndex(ctaType: CtaType, sentenceCount: number): number {
-  const ratio = ctaType === "ronaldo" ? 0.3 : 0.8;
+  const ratio = ctaType === "tiktok" ? 0.8 : 0.3;
   const idx = Math.round(sentenceCount * ratio) - 1;
   return Math.max(1, Math.min(idx, sentenceCount - 2));
 }
@@ -61,6 +61,7 @@ RÈGLES ABSOLUES DE POSITION :
 - Pour un CTA type "RONALDO" : l'index retourné doit être entre 25% et 45% du nombre total de phrases, JAMAIS avant. Pour un script de 24 phrases, ça veut dire entre la phrase 6 et la phrase 11 minimum — PAS la phrase 5 ou avant.
 - Calcule d'abord: minIndex = Math.ceil(totalSentences * 0.25), maxIndex = Math.floor(totalSentences * 0.45)
 - Ton index retourné DOIT être compris entre minIndex et maxIndex inclus
+- Pour un CTA type "MESSIRONALDO" (2 phrases, drapeau Argentine / Portugal) : mêmes bornes que RONALDO, entre 25% et 45% du script
 - Pour un CTA type "TIKTOK" : entre 75% et 90% du script
 - Ne retourne JAMAIS un index en dehors de ces bornes, peu importe où tu penses qu'un "bon moment narratif" se trouve
 

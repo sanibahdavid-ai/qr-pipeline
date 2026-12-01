@@ -6,7 +6,7 @@ import type { HistoryEntry, AuthUser, UserRole, Provider } from "../types";
 import type { GenerationRow } from "../lib/supabase";
 import { formatDate } from "../lib/format";
 
-export const APP_VERSION = "8.0";
+export const APP_VERSION = "8.5";
 
 type Tab = "scripts" | "download";
 

@@ -126,22 +126,15 @@ export async function POST(req: NextRequest) {
 
   const transcriptWords = transcript.trim().split(/\s+/).filter(Boolean).length;
 
-  // "Original" has no fixed target, so it otherwise just mirrors however
-  // short the source was. A 1min floor (~150 words at normal speaking pace)
-  // plus a 15% cushion keeps the generated audio from landing under a minute,
-  // without padding scripts the person deliberately asked to keep short.
-  const MIN_FLOOR_WORDS = 150;
+  // "Original" (the default) keeps the source length: same word count as the
+  // transcript, no 1-minute floor and no padding (user rule, 01/12/2026).
+  // The 15% cushion stays only for an explicitly chosen duration.
   const PADDING = 1.15;
 
-  const baseTargetWords =
+  const targetWords =
     targetSeconds === "original"
       ? transcriptWords
-      : Math.round(targetSeconds * 2.5); // ~150 wpm ÷ 60
-
-  const targetWords =
-    targetSeconds === "original" && baseTargetWords < MIN_FLOOR_WORDS
-      ? Math.round(MIN_FLOOR_WORDS * PADDING)
-      : Math.round(baseTargetWords * PADDING);
+      : Math.round(targetSeconds * 2.5 * PADDING); // ~150 wpm ÷ 60
 
   const minWords = Math.round(targetWords * 0.9);
   const maxWords = Math.round(targetWords * 1.1);

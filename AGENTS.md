@@ -43,6 +43,12 @@ Toutes dans `C:\projets\qr-pipeline\.env.local` (dev Next.js) et `.env.render` (
 - `eleven_multilingual_v3` n'est PAS un ID de modèle ElevenLabs valide (erreur `model_not_found` vérifiée) — utiliser `eleven_v3`.
 - Les endpoints AI33Pro `/v1/text-to-speech` et `/v1m/task/text-to-speech` sont dépréciés — utiliser `/v3/text-to-speech` avec `voice_id` préfixé (`elevenlabs_`, `minimax_`, `clone_`, `edge_`, `kokoro_`...).
 
+## Profils (code PIN à 4 chiffres)
+
+- Les codes ADMIN, ARNOLD et GUEST sont vérifiés côté client dans `handlePinSubmit` (`app/page.tsx`). Le code du profil directeur (DAV) est vérifié côté serveur dans `app/api/director/unlock/route.ts`, qui pose le cookie exigé par les routes audio.
+- **DAV** (directeur) : tout, génération audio comprise. **ADMIN** et **ARNOLD** : l'outil sans audio, historique limité à leurs propres vidéos. **GUEST** : page « Maintenance ».
+- 11/11/2026 (v8.0, commit `a52cf95`) : ajout du profil ARNOLD et changement du code directeur. Ne pas recopier les codes dans ce fichier.
+
 ## Historique des générations
 
 Ne vit ni en base de données ni en fichier local : soit `localStorage` du navigateur (clé `qr_pipeline_history`, non connecté), soit table Supabase `generations` (connecté via Google OAuth). Voir `C:\Users\DELL\Downloads\migration-antigravity\historique-dav-pipeline\README.md` pour le format exact et les scripts d'export.

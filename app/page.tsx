@@ -14,7 +14,7 @@ import { EDGE_TTS_VOICES } from "../lib/edge-tts-voices";
 import { GOOGLE_TTS_VOICES } from "../lib/google-tts-voices";
 import { GEMINI_STYLE_DEFAULT, GEMINI_PACE_DEFAULT, GEMINI_ACCENT_DEFAULT } from "../lib/gemini-tts-voices";
 import { sanitizeTitle, wordStats } from "../lib/format";
-import { RONALDO_CTA_TEXTS, TIKTOK_CTA_TEXTS, splitSentences, stripCtaSentences, dedupeCta, scriptContainsCta } from "../lib/cta";
+import { RONALDO_CTA_TEXTS, TIKTOK_CTA_TEXTS, MESSI_RONALDO_CTA_TEXTS, splitSentences, stripCtaSentences, dedupeCta, scriptContainsCta } from "../lib/cta";
 import type { Provider, Section, AudioState, Step, HistoryEntry, AuthUser, UserRole } from "../types";
 import { SECTIONS } from "../types";
 import { supabase } from "../lib/supabase";
@@ -24,7 +24,8 @@ import { VOICE_CONFIG_STORAGE_KEY, clampSpeed, type VoiceConfig } from "../hooks
 // ── Constants ─────────────────────────────────────────────────────────────────
 const SCRIPT_SECTIONS: Section[] = ["SCRIPT FR", "SCRIPT EN", "SCRIPT DE", "SCRIPT ES"];
 
-type CtaChoice = "none" | "ronaldo" | "tiktok";
+type CtaType = "ronaldo" | "tiktok" | "messironaldo";
+type CtaChoice = "none" | CtaType;
 
 function filterKeywords(text: string): string {
   return text
@@ -60,8 +61,8 @@ function sanitizeTitles(parsed: Partial<Record<Section, string>>): void {
 // Idempotent: any CTA already in the script — one the model wrote itself, or
 // one carried in from an earlier pass (adjust feeds back the CTA'd text) — is
 // removed first, so exactly one is ever inserted.
-async function placeCta(rawScript: string, lang: string, ctaType: "ronaldo" | "tiktok"): Promise<string> {
-  const ctaText = (ctaType === "ronaldo" ? RONALDO_CTA_TEXTS : TIKTOK_CTA_TEXTS)[lang];
+async function placeCta(rawScript: string, lang: string, ctaType: CtaType): Promise<string> {
+  const ctaText = (ctaType === "ronaldo" ? RONALDO_CTA_TEXTS : ctaType === "messironaldo" ? MESSI_RONALDO_CTA_TEXTS : TIKTOK_CTA_TEXTS)[lang];
   const script = stripCtaSentences(rawScript);
   if (!ctaText || !script.trim()) return script;
 
@@ -79,7 +80,7 @@ async function placeCta(rawScript: string, lang: string, ctaType: "ronaldo" | "t
   if (sentences.length < 3) return dedupeCta(`${script.trim()} ${ctaText}`);
 
   const fallback = () => {
-    const [lo, hi] = ctaType === "ronaldo" ? [0.25, 0.45] : [0.75, 0.9];
+    const [lo, hi] = ctaType === "tiktok" ? [0.75, 0.9] : [0.25, 0.45];
     const minIndex = Math.ceil(sentences.length * lo);
     const maxIndex = Math.floor(sentences.length * hi);
     return Math.round((minIndex + maxIndex) / 2) - 1;
@@ -119,6 +120,7 @@ const CTA_OPTIONS: { id: CtaChoice; title: string; hint: string }[] = [
   { id: "none", title: "Sans CTA", hint: "Les scripts seuls" },
   { id: "ronaldo", title: "CTA Ronaldo", hint: "Cristiano et le bouton plus, avant le milieu" },
   { id: "tiktok", title: "CTA TikTok", hint: "L'invitation à s'abonner, vers la fin" },
+  { id: "messironaldo", title: "CTA Messi Ronaldo", hint: "Drapeau Argentine ou Portugal en commentaire, avant le milieu" },
 ];
 
 const TITLE_SHORT: Array<[Section, string]> = [
@@ -790,7 +792,7 @@ export default function Home() {
     return "original";
   }
 
-  async function applyCtaToScripts(parsed: Partial<Record<Section, string>>, ctaChoice: "ronaldo" | "tiktok") {
+  async function applyCtaToScripts(parsed: Partial<Record<Section, string>>, ctaChoice: CtaType) {
     const entries: Array<[Section, string]> = [
       ["SCRIPT FR", "FR"],
       ["SCRIPT EN", "EN"],
@@ -1506,7 +1508,7 @@ export default function Home() {
                         </label>
                       </div>
                       {targetDuration === "original" && customSeconds === null && (
-                        <p className="mt-2.5 text-[13px] text-dim">Original garde la longueur de la vidéo, avec au moins une minute de voix.</p>
+                        <p className="mt-2.5 text-[13px] text-dim">Original garde la durée de la vidéo d'origine.</p>
                       )}
                     </div>
 
